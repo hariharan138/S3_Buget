@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Upload PDF</title>
+</head>
+<body>
+
+<h3>Upload PDF to S3</h3>
+
+<input type="file" id="pdf" accept="application/pdf" />
+<button onclick="upload()">Upload</button>
+
+<p id="status"></p>
+
+<script>
+async function upload() {
+  const file = document.getElementById("pdf").files[0];
+  if (!file) {
+    alert("Select a PDF");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("pdf", file);
+
+  const res = await fetch("http://localhost:5000/upload", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+  document.getElementById("status").innerHTML =
+    `Uploaded ✔ <br>
+     <button onclick="download('${data.key}')">Open PDF</button>`;
+}
+
+async function download(key) {
+  const res = await fetch(
+    `http://localhost:5000/download?key=${encodeURIComponent(key)}`
+  );
+  const data = await res.json();
+  window.open(data.url, "_blank");
+}
+</script>
+
+</body>
+</html>
